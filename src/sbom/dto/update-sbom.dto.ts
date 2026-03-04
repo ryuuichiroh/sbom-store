@@ -1,4 +1,4 @@
-import { IsOptional, IsIn, IsObject } from 'class-validator';
+import { IsOptional, IsIn, IsObject, IsArray, IsString } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateSbomDto {
@@ -30,4 +30,14 @@ export class UpdateSbomDto {
   @IsOptional()
   @IsObject()
   content?: any;
+
+  @ApiPropertyOptional({
+    description: 'タグの配列',
+    example: ['tag1', 'tag2'],
+    type: [String],
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
 }

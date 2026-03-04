@@ -267,6 +267,20 @@ export class SbomService {
       if (dto.content !== undefined) {
         updateData.content = dto.content as Prisma.JsonObject;
       }
+      // タグの更新: 既存のタグ関連を削除して新しいタグを設定
+      if (dto.tags !== undefined) {
+        updateData.tags = {
+          deleteMany: {},
+          create: dto.tags.map((tagName) => ({
+            tag: {
+              connectOrCreate: {
+                where: { name: tagName },
+                create: { name: tagName },
+              },
+            },
+          })),
+        };
+      }
 
       // SBOM を更新（updatedAt は自動更新）
       const updatedSbom = await this.prisma.sbom.update({

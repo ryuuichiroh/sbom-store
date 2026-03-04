@@ -33,58 +33,50 @@ sbom-store は、sbom-editor で編集した SBOM を永続化し、タグによ
 ### 前提条件
 
 - Node.js 18.x 以上
-- npm または yarn
 - Docker と Docker Compose（開発環境用）
-- PostgreSQL 15（Docker を使用しない場合）
 
 ### インストール手順
 
 1. **リポジトリのクローン**
 
-```bash
-git clone <repository-url>
-cd sbom-store
-```
+   ```bash
+   git clone <repository-url>
+   cd sbom-store
+   ```
 
 2. **依存パッケージのインストール**
 
-```bash
-npm install
-```
+   ```bash
+   npm install
+   ```
 
 3. **環境変数の設定**
 
-`.env.example` をコピーして `.env` ファイルを作成し、必要に応じて編集します。
+   `.env.example` をコピーして `.env` ファイルを作成し、必要に応じて編集します。
 
-```bash
-cp .env.example .env
-```
+   ```bash
+   cp .env.example .env
+   ```
 
 4. **データベースの起動（Docker を使用する場合）**
 
-```bash
-docker compose up -d
-```
-
-データベースが起動するまで数秒待ちます。ヘルスチェックで確認できます。
-
-```bash
-docker compose ps
-```
+   ```bash
+   docker compose up -d
+   ```
 
 5. **Prisma マイグレーションの実行**
 
-```bash
-npm run prisma:migrate
-```
+   ```bash
+   npm run prisma:migrate
+   ```
 
-初回実行時はマイグレーション名を入力するよう求められます（例: "init"）。
+   初回実行時はマイグレーション名を入力するよう求められます（例: "init"）。
 
 6. **Prisma Client の生成**
 
-```bash
-npm run prisma:generate
-```
+   ```bash
+   npm run prisma:generate
+   ```
 
 ### 開発サーバーの起動
 
@@ -98,11 +90,11 @@ npm run start:dev
 
 `.env` ファイルで以下の環境変数を設定します。
 
-| 変数名 | 説明 | デフォルト値 | 必須 |
-|--------|------|-------------|------|
-| `DATABASE_URL` | PostgreSQL 接続文字列 | - | ✓ |
-| `PORT` | サーバーポート番号 | 3000 | - |
-| `CORS_ORIGIN` | CORS で許可するオリジン | http://localhost:5173 | - |
+| 変数名         | 説明                    | デフォルト値          | 必須 |
+| -------------- | ----------------------- | --------------------- | ---- |
+| `DATABASE_URL` | PostgreSQL 接続文字列   | -                     | ✓    |
+| `PORT`         | サーバーポート番号      | 3000                  | -    |
+| `CORS_ORIGIN`  | CORS で許可するオリジン | http://localhost:5173 | -    |
 
 ### DATABASE_URL の形式
 
@@ -111,6 +103,7 @@ postgresql://[user]:[password]@[host]:[port]/[database]
 ```
 
 **例**:
+
 ```
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/sbom_store"
 ```
@@ -129,114 +122,69 @@ CORS_ORIGIN="http://localhost:5173"
 
 ### 利用可能なスクリプト
 
-| コマンド | 説明 |
-|---------|------|
-| `npm run start` | 本番モードでサーバーを起動 |
+| コマンド            | 説明                                         |
+| ------------------- | -------------------------------------------- |
+| `npm run start`     | 本番モードでサーバーを起動                   |
 | `npm run start:dev` | 開発モード（ホットリロード）でサーバーを起動 |
-| `npm run start:debug` | デバッグモードでサーバーを起動 |
-| `npm run build` | プロジェクトをビルド |
-| `npm run format` | コードを Prettier でフォーマット |
-| `npm run lint` | ESLint でコードをチェック・修正 |
+| `npm run build`     | プロジェクトをビルド                         |
+| `npm run format`    | コードを Prettier でフォーマット             |
+| `npm run lint`      | ESLint でコードをチェック・修正              |
 
 ### Prisma 関連コマンド
 
-| コマンド | 説明 |
-|---------|------|
-| `npm run prisma:generate` | Prisma Client を生成 |
-| `npm run prisma:migrate` | マイグレーションを作成・適用 |
-| `npx prisma studio` | Prisma Studio（GUI）を起動 |
+| コマンド                   | 説明                                   |
+| -------------------------- | -------------------------------------- |
+| `npm run prisma:generate`  | Prisma Client を生成                   |
+| `npm run prisma:migrate`   | マイグレーションを作成・適用           |
+| `npx prisma studio`        | Prisma Studio（GUI）を起動             |
 | `npx prisma migrate reset` | データベースをリセット（開発環境のみ） |
-
-### データベース管理
-
-**Prisma Studio でデータを確認**:
-```bash
-npx prisma studio
-```
-
-ブラウザで `http://localhost:5555` が開き、データベースの内容を GUI で確認・編集できます。
-
-**マイグレーションの作成**:
-```bash
-npm run prisma:migrate
-```
-
-スキーマを変更した後、このコマンドでマイグレーションを生成・適用します。
 
 ## テスト
 
-### ユニットテスト
+### E2E テスト（API テスト）
 
-```bash
-# すべてのユニットテストを実行
-npm run test
-
-# watch モードで実行
-npm run test:watch
-
-# カバレッジレポートを生成
-npm run test:cov
-```
-
-### API テスト（E2E テスト）
-
-API テストは実際の PostgreSQL データベースに接続して実行されます。
-
-**前提条件**:
-- テスト用データベースが起動していること
-- `DATABASE_URL` がテスト用データベースを指していること（または別の環境変数を使用）
-
-```bash
-# API テストを実行
-npm run test:e2e
-```
-
-**テスト用データベースのセットアップ**:
-
-`docker-compose.test.yml` を使用してテスト用データベースを起動できます。
+テスト用 PostgreSQL を起動してから実行します。
 
 ```bash
 docker compose -f docker-compose.test.yml up -d
+npm run test:e2e
 ```
 
-テスト用データベースの接続文字列:
-```
-DATABASE_URL="postgresql://postgres:postgres@localhost:5433/sbom_store_test"
-```
+<details>
+<summary>初回セットアップ・トラブル時の詳細手順</summary>
 
-### すべてのテストを実行
+#### Prisma Client の生成（初回のみ）
 
 ```bash
-npm run test && npm run test:e2e
+npm run prisma:generate
 ```
 
-## API エンドポイント
+#### マイグレーションの適用
 
-### SBOM 管理
+**Command Prompt:**
 
-| メソッド | エンドポイント | 説明 |
-|---------|---------------|------|
-| POST | `/api/sboms` | SBOM を新規作成 |
-| GET | `/api/sboms` | SBOM 一覧を取得（ページネーション・フィルタリング） |
-| GET | `/api/sboms/:name/:version` | 特定の SBOM を取得 |
-| PUT | `/api/sboms/:name/:version` | SBOM を更新（未承認のみ） |
-| DELETE | `/api/sboms/:name/:version` | SBOM を削除（未承認のみ） |
+```cmd
+set DATABASE_URL=postgresql://postgres:postgres@localhost:5433/sbom_store_test && npm run prisma:migrate
+```
 
-### 承認管理
+#### テスト用データベースのリセット
 
-| メソッド | エンドポイント | 説明 |
-|---------|---------------|------|
-| PATCH | `/api/sboms/:name/:version/approve` | 承認ステータスを変更 |
+```bash
+docker compose -f docker-compose.test.yml down -v
+docker compose -f docker-compose.test.yml up -d
+```
 
-### タグ管理
+</details>
 
-| メソッド | エンドポイント | 説明 |
-|---------|---------------|------|
-| POST | `/api/sboms/:name/:version/tags` | SBOM にタグを追加 |
-| DELETE | `/api/sboms/:name/:version/tags/:tagName` | SBOM からタグを削除 |
-| GET | `/api/tags` | すべてのタグを取得 |
+## API
 
-詳細な API 仕様については、API ドキュメントを参照してください。
+サーバー起動後、Swagger UI で全エンドポイントの仕様を確認できます。
+
+```
+http://localhost:3000/api/docs
+```
+
+主なリソース: `/api/sboms`（CRUD・承認・タグ管理）、`/api/tags`（タグ一覧）
 
 ## プロジェクト構造
 
@@ -268,37 +216,8 @@ sbom-store/
 
 ## トラブルシューティング
 
-### データベース接続エラー
-
-**エラー**: `Can't reach database server`
-
-**解決方法**:
-1. PostgreSQL が起動しているか確認
-   ```bash
-   docker compose ps
-   ```
-2. `DATABASE_URL` が正しいか確認
-3. ファイアウォールでポート 5432 が開いているか確認
-
-### マイグレーションエラー
-
-**エラー**: `Migration failed`
-
-**解決方法**:
-1. データベースをリセット（開発環境のみ）
-   ```bash
-   npx prisma migrate reset
-   ```
-2. マイグレーションを再実行
-   ```bash
-   npm run prisma:migrate
-   ```
-
 ### ポート競合エラー
 
-**エラー**: `Port 3000 is already in use`
-
-**解決方法**:
 1. `.env` ファイルで別のポートを指定
    ```
    PORT=3001
