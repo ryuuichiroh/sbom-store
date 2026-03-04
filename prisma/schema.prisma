@@ -1,0 +1,43 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Sbom {
+  id        String    @id @default(uuid())
+  name      String
+  version   String
+  format    String
+  content   Json
+  approved  Boolean   @default(false)
+  tags      SbomTag[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([name, version])
+  @@index([name])
+  @@index([approved])
+}
+
+model Tag {
+  id    String    @id @default(uuid())
+  name  String    @unique
+  sboms SbomTag[]
+}
+
+model SbomTag {
+  sbomId String
+  tagId  String
+  sbom   Sbom   @relation(fields: [sbomId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([sbomId, tagId])
+  @@index([tagId])
+}
